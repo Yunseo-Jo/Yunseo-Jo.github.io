@@ -3,6 +3,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yunseo Jo</title>
+  <script>
+    (() => {
+      const url = new URL(window.location.href);
+      if (url.hash === "#about") {
+        url.hash = "";
+        history.replaceState(history.state, "", url);
+      }
+
+      const [navigation] = performance.getEntriesByType("navigation");
+      if (!url.hash && navigation?.type === "reload" && "scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+        window.addEventListener("pageshow", () => {
+          window.requestAnimationFrame(() => {
+            if (!window.location.hash) window.scrollTo(0, 0);
+            history.scrollRestoration = "auto";
+          });
+        }, { once: true });
+      }
+    })();
+  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -1180,7 +1200,7 @@
       <p class="empty-state" aria-live="polite" hidden>No works in this selection.</p>
     </section>
 
-    <section id="about" class="about">
+    <section class="about">
       <h2 class="section-title">About</h2>
       <div>
         <p>Yunseo Jo is an artist working across painting, ceramics, printmaking, publication, and moving image.</p>
