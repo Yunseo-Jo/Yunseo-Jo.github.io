@@ -1,0 +1,49 @@
+name: Publish portfolio with lighter thumbnails
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: 'python -m pip install --only-binary=:all: Pillow==13.0.0'
+      - name: Build a copy of the portfolio
+        run: |
+          site="$RUNNER_TEMP/portfolio"
+          mkdir "$site"
+          git archive HEAD | tar --exclude=.github --exclude=scripts/build_work_thumbnails.py -xf - -C "$site"
+          python scripts/build_work_thumbnails.py "$site"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/portfolio
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
