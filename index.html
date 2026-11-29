@@ -667,10 +667,12 @@
         <p class="filter-label">Year</p>
         <div class="filter-options" aria-label="Filter by year">
           <button class="filter-button is-active" type="button" data-filter-group="year" data-filter-value="all" aria-pressed="true">All</button>
+          <button class="filter-button" type="button" data-filter-group="year" data-filter-value="2027" aria-pressed="false">2027</button>
           <button class="filter-button" type="button" data-filter-group="year" data-filter-value="2026" aria-pressed="false">2026</button>
           <button class="filter-button" type="button" data-filter-group="year" data-filter-value="2025" aria-pressed="false">2025</button>
           <button class="filter-button" type="button" data-filter-group="year" data-filter-value="2024" aria-pressed="false">2024</button>
           <button class="filter-button" type="button" data-filter-group="year" data-filter-value="2023" aria-pressed="false">2023</button>
+          <button class="filter-button" type="button" data-filter-group="year" data-filter-value="earlier" aria-label="Earlier (before 2023)" aria-pressed="false">Earlier</button>
         </div>
       </div>
 
@@ -727,7 +729,7 @@
 
         <article class="work-item" data-year="2021" data-medium="painting-drawing">
   <a class="work-image" href="images/work-51.jpg" target="_blank" rel="noopener">
-    <div class="work-crop-slot" style="--work-pan-x: 58.08%; --work-pan-y: 50%"><div class="work-crop-window" style="--work-crop-ratio: 1.3833209504558754; --work-crop-width: 101.01945387080737%; --work-crop-height: 101.41023031634593%; --work-crop-left: -0.582544116645091%; --work-crop-top: -0.6043817863956367%"><img src="images/work-51.jpg" alt="Diaspora" loading="lazy" decoding="async" data-crop-rect="0.576665280125252,0.5959771361432542,98.9908341099219,98.60938061973948,1.3833209504558754" data-crop-pan="58.08,50" onerror="this.style.display='none'"></div></div>
+    <img src="images/work-51.jpg" alt="Diaspora" loading="lazy" decoding="async" style="object-position: 84% 50%;" onerror="this.style.display='none'">
   </a>
   <h3 class="work-title">Diaspora</h3>
   <p class="meta">2021 · Oil on paper</p>
@@ -736,7 +738,7 @@
 
         <article class="work-item" data-year="2026" data-medium="ceramics">
   <a class="work-image" href="images/work-52.jpg" target="_blank" rel="noopener">
-    <img src="images/work-52.jpg" alt="오래된 이야기" loading="lazy" decoding="async" data-crop-zoom="100" style="object-position: 50.85% 50%; --work-zoom: 100%; --work-offset-x: 0%; --work-offset-y: 0%;" onerror="this.style.display='none'">
+    <img src="images/work-52.jpg" alt="오래된 이야기" loading="lazy" decoding="async" style="object-position: 58% 50%;" onerror="this.style.display='none'">
   </a>
   <h3 class="work-title">오래된 이야기</h3>
   <p class="meta">2026 · Ceramic</p>
@@ -1269,8 +1271,12 @@
 
     function itemMatchesFilters(item, searchTerms) {
       const itemYears = item.dataset.year.split(/[,\s]+/).filter(Boolean);
+      const selectedYear = activeFilters.year;
       const matchesYear =
-        activeFilters.year === "all" || itemYears.includes(activeFilters.year);
+        selectedYear === "all" ||
+        (selectedYear === "earlier"
+          ? itemYears.some((year) => /^[1-9]\d{3}$/.test(year) && Number(year) < 2023)
+          : itemYears.includes(selectedYear));
       const itemMedia = item.dataset.medium.split(/[,\s]+/).filter(Boolean);
       const matchesMedium =
         activeFilters.medium === "all" || itemMedia.includes(activeFilters.medium);
